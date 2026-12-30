@@ -94,6 +94,30 @@ class SessionSummary {
       );
 }
 
+class LocalUser {
+  final String name;
+  final String email;
+  final String passwordHash;
+
+  const LocalUser({
+    required this.name,
+    required this.email,
+    required this.passwordHash,
+  });
+
+  Map<String, dynamic> toJson() => {
+        'name': name,
+        'email': email,
+        'passwordHash': passwordHash,
+      };
+
+  factory LocalUser.fromJson(Map<String, dynamic> json) => LocalUser(
+        name: (json['name'] as String?) ?? '',
+        email: (json['email'] as String?) ?? '',
+        passwordHash: (json['passwordHash'] as String?) ?? '',
+      );
+}
+
 class AppSettings {
   final SpeechAccent accent;
   final double speechRate;
@@ -103,6 +127,7 @@ class AppSettings {
   final Difficulty? preferredDifficulty;
   final bool hasCompletedOnboarding;
   final String? learnerEmail;
+  final String? learnerName;
 
   const AppSettings({
     this.accent = SpeechAccent.us,
@@ -113,6 +138,7 @@ class AppSettings {
     this.preferredDifficulty,
     this.hasCompletedOnboarding = false,
     this.learnerEmail,
+    this.learnerName,
   });
 
   AppSettings copyWith({
@@ -125,7 +151,8 @@ class AppSettings {
     bool clearDifficulty = false,
     bool? hasCompletedOnboarding,
     String? learnerEmail,
-    bool clearLearnerEmail = false,
+    String? learnerName,
+    bool clearLearner = false,
   }) {
     return AppSettings(
       accent: accent ?? this.accent,
@@ -139,7 +166,8 @@ class AppSettings {
       hasCompletedOnboarding:
           hasCompletedOnboarding ?? this.hasCompletedOnboarding,
       learnerEmail:
-          clearLearnerEmail ? null : (learnerEmail ?? this.learnerEmail),
+          clearLearner ? null : (learnerEmail ?? this.learnerEmail),
+      learnerName: clearLearner ? null : (learnerName ?? this.learnerName),
     );
   }
 
@@ -152,6 +180,7 @@ class AppSettings {
         'preferredDifficulty': preferredDifficulty?.name,
         'hasCompletedOnboarding': hasCompletedOnboarding,
         'learnerEmail': learnerEmail,
+        'learnerName': learnerName,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -173,6 +202,7 @@ class AppSettings {
             ),
       hasCompletedOnboarding: (json['hasCompletedOnboarding'] as bool?) ?? false,
       learnerEmail: json['learnerEmail'] as String?,
+      learnerName: json['learnerName'] as String?,
     );
   }
 }

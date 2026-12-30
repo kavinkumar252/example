@@ -4,26 +4,15 @@ import '../widgets/spellora_logo.dart';
 
 class WelcomeScreen extends StatelessWidget {
   final VoidCallback onGetStarted;
-  final ValueChanged<String> onLogin;
+  final VoidCallback onLogin;
+  final VoidCallback? onContinueAsGuest;
 
   const WelcomeScreen({
     super.key,
     required this.onGetStarted,
     required this.onLogin,
+    this.onContinueAsGuest,
   });
-
-  Future<void> _showLoginSheet(BuildContext context) async {
-    final signedInEmail = await showModalBottomSheet<String>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => const _LoginSheet(),
-    );
-
-    if (signedInEmail != null) {
-      onLogin(signedInEmail);
-    }
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -156,9 +145,16 @@ class WelcomeScreen extends StatelessWidget {
                         ),
                         const SizedBox(height: 10),
                         OutlinedButton(
-                          onPressed: () => _showLoginSheet(context),
+                          onPressed: onLogin,
                           child: const Text('Login'),
                         ),
+                        if (onContinueAsGuest != null) ...[
+                          const SizedBox(height: 4),
+                          TextButton(
+                            onPressed: onContinueAsGuest,
+                            child: const Text('Continue as guest'),
+                          ),
+                        ],
                       ],
                     ),
                   ),
@@ -166,118 +162,6 @@ class WelcomeScreen extends StatelessWidget {
               );
             },
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LoginSheet extends StatefulWidget {
-  const _LoginSheet();
-
-  @override
-  State<_LoginSheet> createState() => _LoginSheetState();
-}
-
-class _LoginSheetState extends State<_LoginSheet> {
-  final TextEditingController _emailCtrl = TextEditingController();
-  final TextEditingController _passwordCtrl = TextEditingController();
-  bool _obscure = true;
-  String? _errorText;
-
-  @override
-  void dispose() {
-    _emailCtrl.dispose();
-    _passwordCtrl.dispose();
-    super.dispose();
-  }
-
-  void _submit() {
-    final email = _emailCtrl.text.trim();
-    final password = _passwordCtrl.text;
-    if (email.isEmpty || !email.contains('@')) {
-      setState(() => _errorText = 'Enter a valid email address.');
-      return;
-    }
-    if (password.length < 4) {
-      setState(() => _errorText = 'Password must be at least 4 characters.');
-      return;
-    }
-    Navigator.of(context).pop(email);
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(
-        22,
-        4,
-        22,
-        MediaQuery.of(context).viewInsets.bottom + 24,
-      ),
-      child: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              'Welcome back',
-              style: Theme.of(context).textTheme.headlineSmall,
-            ),
-            const SizedBox(height: 4),
-            Text(
-              'Sign in to continue your spelling streak on this device.',
-              style: Theme.of(context).textTheme.bodyMedium,
-            ),
-            const SizedBox(height: 18),
-            TextField(
-              controller: _emailCtrl,
-              keyboardType: TextInputType.emailAddress,
-              textInputAction: TextInputAction.next,
-              decoration: const InputDecoration(
-                labelText: 'Email address',
-                hintText: 'you@example.com',
-                prefixIcon: Icon(Icons.mail_outline_rounded),
-              ),
-            ),
-            const SizedBox(height: 12),
-            TextField(
-              controller: _passwordCtrl,
-              obscureText: _obscure,
-              textInputAction: TextInputAction.done,
-              onSubmitted: (_) => _submit(),
-              decoration: InputDecoration(
-                labelText: 'Password',
-                hintText: 'At least 4 characters',
-                prefixIcon: const Icon(Icons.lock_outline_rounded),
-                suffixIcon: IconButton(
-                  tooltip: _obscure ? 'Show password' : 'Hide password',
-                  icon: Icon(
-                    _obscure
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
-                  ),
-                  onPressed: () => setState(() => _obscure = !_obscure),
-                ),
-              ),
-            ),
-            if (_errorText != null) ...[
-              const SizedBox(height: 10),
-              Text(
-                _errorText!,
-                style: TextStyle(
-                  color: Theme.of(context).colorScheme.error,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w600,
-                ),
-              ),
-            ],
-            const SizedBox(height: 18),
-            FilledButton(
-              onPressed: _submit,
-              child: const Text('Login'),
-            ),
-          ],
         ),
       ),
     );

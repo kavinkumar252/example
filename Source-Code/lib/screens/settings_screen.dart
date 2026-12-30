@@ -60,16 +60,22 @@ class SettingsScreen extends StatelessWidget {
               child: ListTile(
                 leading: Icon(Icons.person_outline_rounded, color: scheme.primary),
                 title: Text(
-                  settings.learnerEmail!,
+                  settings.learnerName?.isNotEmpty == true
+                      ? settings.learnerName!
+                      : settings.learnerEmail!,
                   style: const TextStyle(fontWeight: FontWeight.w600),
                 ),
-                subtitle: const Text('Signed in locally on this device'),
+                subtitle: Text(
+                  settings.learnerName?.isNotEmpty == true
+                      ? settings.learnerEmail!
+                      : 'Signed in locally on this device',
+                ),
                 trailing: TextButton(
                   onPressed: () {
                     onUpdateSettings(
                       settings.copyWith(
                         hasCompletedOnboarding: false,
-                        clearLearnerEmail: true,
+                        clearLearner: true,
                       ),
                     );
                   },

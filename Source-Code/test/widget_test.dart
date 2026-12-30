@@ -10,6 +10,7 @@ class _FakeStorageService extends StorageService {
   UserProgress progress = const UserProgress();
   AppSettings settings;
   List<WordEntry> customWords = [];
+  List<LocalUser> users = [];
 
   _FakeStorageService({
     this.settings = const AppSettings(
@@ -17,6 +18,46 @@ class _FakeStorageService extends StorageService {
       hasCompletedOnboarding: true,
     ),
   });
+
+  @override
+  Future<List<LocalUser>> loadUsers() async => users;
+
+  @override
+  Future<void> saveUsers(List<LocalUser> users) async {
+    this.users = users;
+  }
+
+  @override
+  Future<LocalUser?> registerUser({
+    required String name,
+    required String email,
+    required String password,
+  }) async {
+    final normalized = email.trim().toLowerCase();
+    if (users.any((u) => u.email == normalized)) return null;
+    final user = LocalUser(
+      name: name.trim(),
+      email: normalized,
+      passwordHash: StorageService.hashPassword(normalized, password),
+    );
+    users = [...users, user];
+    return user;
+  }
+
+  @override
+  Future<LocalUser?> authenticateUser({
+    required String email,
+    required String password,
+  }) async {
+    final normalized = email.trim().toLowerCase();
+    final hash = StorageService.hashPassword(normalized, password);
+    for (final user in users) {
+      if (user.email == normalized && user.passwordHash == hash) {
+        return user;
+      }
+    }
+    return null;
+  }
 
   @override
   Future<UserProgress> loadProgress() async => progress;
@@ -92,7 +133,7 @@ void main() {
     expect(find.text('Login'), findsOneWidget);
   });
 
-  testWidgets('Welcome screen allows Get Started and Login flows',
+  testWidgets('Welcome navigates to Register and Login screens cleanly',
       (WidgetTester tester) async {
     final fakeStorage = _FakeStorageService(
       settings: const AppSettings(
@@ -113,6 +154,46 @@ void main() {
     expect(find.text('Clearer Writing Every Day'), findsOneWidget);
     expect(find.text('Better Pronunciation & Listening'), findsOneWidget);
 
+    // Open Register screen from Get Started
+    final getStartedBtn = find.widgetWithText(FilledButton, 'Get Started');
+    await tester.ensureVisible(getStartedBtn);
+    await tester.tap(getStartedBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Join Spellora'), findsOneWidget);
+
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Full name'),
+      'Asha Rao',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Email address'),
+      'asha@spellora.app',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Password'),
+      'pass123',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Confirm password'),
+      'pass123',
+    );
+    final createBtn = find.widgetWithText(FilledButton, 'Create account');
+    await tester.ensureVisible(createBtn);
+    await tester.tap(createBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Daily spelling goal'), findsOneWidget);
+    expect(fakeStorage.settings.learnerName, 'Asha Rao');
+    expect(fakeStorage.settings.learnerEmail, 'asha@spellora.app');
+    expect(fakeStorage.settings.hasCompletedOnboarding, isTrue);
+
+    // Sign out from Settings and log back in via LoginScreen
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Sign out'));
+    await tester.pumpAndSettle();
+
     final loginBtn = find.widgetWithText(OutlinedButton, 'Login');
     await tester.ensureVisible(loginBtn);
     await tester.tap(loginBtn);
@@ -121,18 +202,19 @@ void main() {
     expect(find.text('Welcome back'), findsOneWidget);
     await tester.enterText(
       find.widgetWithText(TextField, 'Email address'),
-      'learner@spellora.app',
+      'asha@spellora.app',
     );
     await tester.enterText(
       find.widgetWithText(TextField, 'Password'),
-      'secret',
+      'pass123',
     );
-    await tester.tap(find.widgetWithText(FilledButton, 'Login'));
+    final submitLoginBtn = find.widgetWithText(FilledButton, 'Login');
+    await tester.ensureVisible(submitLoginBtn);
+    await tester.tap(submitLoginBtn);
     await tester.pumpAndSettle();
 
     expect(find.text('Daily spelling goal'), findsOneWidget);
-    expect(fakeStorage.settings.learnerEmail, 'learner@spellora.app');
-    expect(fakeStorage.settings.hasCompletedOnboarding, isTrue);
+    expect(fakeStorage.settings.learnerEmail, 'asha@spellora.app');
   });
 
   testWidgets('Spellora renders home screen and switches tabs cleanly',

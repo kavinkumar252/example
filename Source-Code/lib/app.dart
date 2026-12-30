@@ -3,7 +3,9 @@ import 'data/word_bank.dart';
 import 'models/practice_models.dart';
 import 'models/word_entry.dart';
 import 'screens/home_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/practice_screen.dart';
+import 'screens/register_screen.dart';
 import 'screens/session_summary_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
@@ -97,6 +99,49 @@ class _SpelloraAppState extends State<SpelloraApp> {
     await _storage.clearProgress();
   }
 
+  Future<void> _completeAuth(BuildContext routeCtx, LocalUser user) async {
+    setState(() => _tabIndex = 0);
+    await _updateSettings(
+      _settings.copyWith(
+        hasCompletedOnboarding: true,
+        learnerEmail: user.email,
+        learnerName: user.name,
+      ),
+    );
+    if (!routeCtx.mounted) return;
+    Navigator.of(routeCtx).popUntil((route) => route.isFirst);
+  }
+
+  void _openLogin(BuildContext navContext, {bool replace = false}) {
+    final route = MaterialPageRoute(
+      builder: (routeCtx) => LoginScreen(
+        storageService: _storage,
+        onAuthenticated: (user) => _completeAuth(routeCtx, user),
+        onSwitchToRegister: () => _openRegister(routeCtx, replace: true),
+      ),
+    );
+    if (replace) {
+      Navigator.of(navContext).pushReplacement(route);
+    } else {
+      Navigator.of(navContext).push(route);
+    }
+  }
+
+  void _openRegister(BuildContext navContext, {bool replace = false}) {
+    final route = MaterialPageRoute(
+      builder: (routeCtx) => RegisterScreen(
+        storageService: _storage,
+        onRegistered: (user) => _completeAuth(routeCtx, user),
+        onSwitchToLogin: () => _openLogin(routeCtx, replace: true),
+      ),
+    );
+    if (replace) {
+      Navigator.of(navContext).pushReplacement(route);
+    } else {
+      Navigator.of(navContext).push(route);
+    }
+  }
+
   Future<void> _launchSession(
     BuildContext navContext, {
     required String title,
@@ -176,15 +221,13 @@ class _SpelloraAppState extends State<SpelloraApp> {
                     body: Center(child: CircularProgressIndicator()),
                   )
                 : !_settings.hasCompletedOnboarding
-                    ? WelcomeScreen(
+                    ? Builder(
                         key: const ValueKey('welcome'),
-                        onGetStarted: () => _updateSettings(
-                          _settings.copyWith(hasCompletedOnboarding: true),
-                        ),
-                        onLogin: (email) => _updateSettings(
-                          _settings.copyWith(
-                            hasCompletedOnboarding: true,
-                            learnerEmail: email,
+                        builder: (navContext) => WelcomeScreen(
+                          onGetStarted: () => _openRegister(navContext),
+                          onLogin: () => _openLogin(navContext),
+                          onContinueAsGuest: () => _updateSettings(
+                            _settings.copyWith(hasCompletedOnboarding: true),
                           ),
                         ),
                       )

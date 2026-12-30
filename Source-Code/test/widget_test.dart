@@ -8,8 +8,15 @@ import 'package:spellora/services/storage_service.dart';
 
 class _FakeStorageService extends StorageService {
   UserProgress progress = const UserProgress();
-  AppSettings settings = const AppSettings(autoPronounce: false);
+  AppSettings settings;
   List<WordEntry> customWords = [];
+
+  _FakeStorageService({
+    this.settings = const AppSettings(
+      autoPronounce: false,
+      hasCompletedOnboarding: true,
+    ),
+  });
 
   @override
   Future<UserProgress> loadProgress() async => progress;
@@ -57,11 +64,16 @@ class _FakeSpeechService extends SpeechService {
 }
 
 void main() {
-  testWidgets('Splash screen shows logo, title, tagline and transitions home',
+  testWidgets('Splash screen shows logo, title, tagline and transitions to welcome',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       SpelloraApp(
-        storageService: _FakeStorageService(),
+        storageService: _FakeStorageService(
+          settings: const AppSettings(
+            autoPronounce: false,
+            hasCompletedOnboarding: false,
+          ),
+        ),
         speechService: _FakeSpeechService(),
         splashDuration: const Duration(milliseconds: 300),
       ),
@@ -75,8 +87,52 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     await tester.pumpAndSettle();
 
+    expect(find.text('Sharper Memory & Recall'), findsOneWidget);
+    expect(find.text('Get Started'), findsOneWidget);
+    expect(find.text('Login'), findsOneWidget);
+  });
+
+  testWidgets('Welcome screen allows Get Started and Login flows',
+      (WidgetTester tester) async {
+    final fakeStorage = _FakeStorageService(
+      settings: const AppSettings(
+        autoPronounce: false,
+        hasCompletedOnboarding: false,
+      ),
+    );
+    await tester.pumpWidget(
+      SpelloraApp(
+        storageService: fakeStorage,
+        speechService: _FakeSpeechService(),
+        showSplash: false,
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Sharper Memory & Recall'), findsOneWidget);
+    expect(find.text('Clearer Writing Every Day'), findsOneWidget);
+    expect(find.text('Better Pronunciation & Listening'), findsOneWidget);
+
+    final loginBtn = find.widgetWithText(OutlinedButton, 'Login');
+    await tester.ensureVisible(loginBtn);
+    await tester.tap(loginBtn);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome back'), findsOneWidget);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Email address'),
+      'learner@spellora.app',
+    );
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Password'),
+      'secret',
+    );
+    await tester.tap(find.widgetWithText(FilledButton, 'Login'));
+    await tester.pumpAndSettle();
+
     expect(find.text('Daily spelling goal'), findsOneWidget);
-    expect(find.text('Start practice'), findsOneWidget);
+    expect(fakeStorage.settings.learnerEmail, 'learner@spellora.app');
+    expect(fakeStorage.settings.hasCompletedOnboarding, isTrue);
   });
 
   testWidgets('Spellora renders home screen and switches tabs cleanly',

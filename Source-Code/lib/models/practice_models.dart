@@ -101,6 +101,8 @@ class AppSettings {
   final bool autoPronounce;
   final bool darkMode;
   final Difficulty? preferredDifficulty;
+  final bool hasCompletedOnboarding;
+  final String? learnerEmail;
 
   const AppSettings({
     this.accent = SpeechAccent.us,
@@ -109,6 +111,8 @@ class AppSettings {
     this.autoPronounce = true,
     this.darkMode = false,
     this.preferredDifficulty,
+    this.hasCompletedOnboarding = false,
+    this.learnerEmail,
   });
 
   AppSettings copyWith({
@@ -119,6 +123,9 @@ class AppSettings {
     bool? darkMode,
     Difficulty? preferredDifficulty,
     bool clearDifficulty = false,
+    bool? hasCompletedOnboarding,
+    String? learnerEmail,
+    bool clearLearnerEmail = false,
   }) {
     return AppSettings(
       accent: accent ?? this.accent,
@@ -129,6 +136,10 @@ class AppSettings {
       preferredDifficulty: clearDifficulty
           ? null
           : (preferredDifficulty ?? this.preferredDifficulty),
+      hasCompletedOnboarding:
+          hasCompletedOnboarding ?? this.hasCompletedOnboarding,
+      learnerEmail:
+          clearLearnerEmail ? null : (learnerEmail ?? this.learnerEmail),
     );
   }
 
@@ -139,6 +150,8 @@ class AppSettings {
         'autoPronounce': autoPronounce,
         'darkMode': darkMode,
         'preferredDifficulty': preferredDifficulty?.name,
+        'hasCompletedOnboarding': hasCompletedOnboarding,
+        'learnerEmail': learnerEmail,
       };
 
   factory AppSettings.fromJson(Map<String, dynamic> json) {
@@ -158,6 +171,8 @@ class AppSettings {
               (d) => d.name == diffName,
               orElse: () => Difficulty.beginner,
             ),
+      hasCompletedOnboarding: (json['hasCompletedOnboarding'] as bool?) ?? false,
+      learnerEmail: json['learnerEmail'] as String?,
     );
   }
 }

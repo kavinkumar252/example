@@ -53,6 +53,32 @@ class SettingsScreen extends StatelessWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 28),
         children: [
+          if (settings.learnerEmail != null) ...[
+            Text('Account', style: theme.textTheme.titleMedium),
+            const SizedBox(height: 8),
+            Card(
+              child: ListTile(
+                leading: Icon(Icons.person_outline_rounded, color: scheme.primary),
+                title: Text(
+                  settings.learnerEmail!,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: const Text('Signed in locally on this device'),
+                trailing: TextButton(
+                  onPressed: () {
+                    onUpdateSettings(
+                      settings.copyWith(
+                        hasCompletedOnboarding: false,
+                        clearLearnerEmail: true,
+                      ),
+                    );
+                  },
+                  child: const Text('Sign out'),
+                ),
+              ),
+            ),
+            const SizedBox(height: 20),
+          ],
           Text('Pronunciation', style: theme.textTheme.titleMedium),
           const SizedBox(height: 8),
           Card(

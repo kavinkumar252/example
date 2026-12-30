@@ -8,6 +8,7 @@ import 'screens/session_summary_screen.dart';
 import 'screens/settings_screen.dart';
 import 'screens/splash_screen.dart';
 import 'screens/stats_screen.dart';
+import 'screens/welcome_screen.dart';
 import 'screens/word_bank_screen.dart';
 import 'services/speech_service.dart';
 import 'services/spelling_engine.dart';
@@ -174,9 +175,22 @@ class _SpelloraAppState extends State<SpelloraApp> {
                     key: ValueKey('loading'),
                     body: Center(child: CircularProgressIndicator()),
                   )
-                : Builder(
-                    key: const ValueKey('main-shell'),
-                    builder: (navContext) {
+                : !_settings.hasCompletedOnboarding
+                    ? WelcomeScreen(
+                        key: const ValueKey('welcome'),
+                        onGetStarted: () => _updateSettings(
+                          _settings.copyWith(hasCompletedOnboarding: true),
+                        ),
+                        onLogin: (email) => _updateSettings(
+                          _settings.copyWith(
+                            hasCompletedOnboarding: true,
+                            learnerEmail: email,
+                          ),
+                        ),
+                      )
+                    : Builder(
+                        key: const ValueKey('main-shell'),
+                        builder: (navContext) {
                 final screens = [
                   HomeScreen(
                     progress: _progress,

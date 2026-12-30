@@ -6,6 +6,7 @@ import 'screens/home_screen.dart';
 import 'screens/practice_screen.dart';
 import 'screens/session_summary_screen.dart';
 import 'screens/settings_screen.dart';
+import 'screens/splash_screen.dart';
 import 'screens/stats_screen.dart';
 import 'screens/word_bank_screen.dart';
 import 'services/speech_service.dart';
@@ -16,11 +17,15 @@ import 'theme/app_theme.dart';
 class SpelloraApp extends StatefulWidget {
   final StorageService? storageService;
   final SpeechService? speechService;
+  final bool showSplash;
+  final Duration splashDuration;
 
   const SpelloraApp({
     super.key,
     this.storageService,
     this.speechService,
+    this.showSplash = true,
+    this.splashDuration = const Duration(milliseconds: 2400),
   });
 
   @override
@@ -32,6 +37,7 @@ class _SpelloraAppState extends State<SpelloraApp> {
   late final SpeechService _speech = widget.speechService ?? SpeechService();
 
   bool _loading = true;
+  late bool _splashDone = !widget.showSplash;
   int _tabIndex = 0;
   UserProgress _progress = const UserProgress();
   AppSettings _settings = const AppSettings();
@@ -151,10 +157,26 @@ class _SpelloraAppState extends State<SpelloraApp> {
       theme: SpelloraTheme.light(),
       darkTheme: SpelloraTheme.dark(),
       themeMode: _settings.darkMode ? ThemeMode.dark : ThemeMode.light,
-      home: _loading
-          ? const Scaffold(body: Center(child: CircularProgressIndicator()))
-          : Builder(
-              builder: (navContext) {
+      home: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 420),
+        switchInCurve: Curves.easeOut,
+        switchOutCurve: Curves.easeIn,
+        child: widget.showSplash && (_loading || !_splashDone)
+            ? SplashScreen(
+                key: const ValueKey('splash'),
+                duration: widget.splashDuration,
+                onFinished: () {
+                  if (mounted) setState(() => _splashDone = true);
+                },
+              )
+            : _loading
+                ? const Scaffold(
+                    key: ValueKey('loading'),
+                    body: Center(child: CircularProgressIndicator()),
+                  )
+                : Builder(
+                    key: const ValueKey('main-shell'),
+                    builder: (navContext) {
                 final screens = [
                   HomeScreen(
                     progress: _progress,
@@ -264,6 +286,7 @@ class _SpelloraAppState extends State<SpelloraApp> {
                 );
               },
             ),
+      ),
     );
   }
 }

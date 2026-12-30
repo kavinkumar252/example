@@ -57,12 +57,35 @@ class _FakeSpeechService extends SpeechService {
 }
 
 void main() {
+  testWidgets('Splash screen shows logo, title, tagline and transitions home',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      SpelloraApp(
+        storageService: _FakeStorageService(),
+        speechService: _FakeSpeechService(),
+        splashDuration: const Duration(milliseconds: 300),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 150));
+
+    expect(find.text('Spellora'), findsOneWidget);
+    expect(find.text('LEARN,PRACTICE,SPELL.'), findsOneWidget);
+    expect(find.text('English Spelling Trainer'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Daily spelling goal'), findsOneWidget);
+    expect(find.text('Start practice'), findsOneWidget);
+  });
+
   testWidgets('Spellora renders home screen and switches tabs cleanly',
       (WidgetTester tester) async {
     await tester.pumpWidget(
       SpelloraApp(
         storageService: _FakeStorageService(),
         speechService: _FakeSpeechService(),
+        showSplash: false,
       ),
     );
     await tester.pumpAndSettle();
@@ -94,6 +117,7 @@ void main() {
       SpelloraApp(
         storageService: _FakeStorageService(),
         speechService: _FakeSpeechService(),
+        showSplash: false,
       ),
     );
     await tester.pumpAndSettle();

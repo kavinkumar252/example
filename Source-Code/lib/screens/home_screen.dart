@@ -6,6 +6,7 @@ import '../services/spelling_engine.dart';
 import '../theme/app_theme.dart';
 import '../widgets/category_card.dart';
 import '../widgets/progress_ring.dart';
+import '../widgets/spellora_logo.dart';
 import '../widgets/stat_chip.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -62,20 +63,32 @@ class HomeScreen extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      child: Row(
                         children: [
-                          Text(
-                            'Spellora',
-                            style: theme.textTheme.headlineMedium?.copyWith(
-                              color: scheme.primary,
-                              letterSpacing: -0.8,
+                          const SpelloraLogo(size: 42),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  'Spellora',
+                                  style: theme.textTheme.headlineMedium?.copyWith(
+                                    color: scheme.primary,
+                                    letterSpacing: -0.8,
+                                  ),
+                                ),
+                                const SizedBox(height: 1),
+                                Text(
+                                  'Train your ear, sharpen every letter.',
+                                  style: theme.textTheme.bodyMedium?.copyWith(
+                                    fontSize: 12.5,
+                                  ),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ],
                             ),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            'Train your ear, sharpen every letter.',
-                            style: theme.textTheme.bodyMedium,
                           ),
                         ],
                       ),
